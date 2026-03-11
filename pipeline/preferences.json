@@ -1,0 +1,57 @@
+{
+    "voice": {
+        "model": "en-US-ChristopherNeural",
+        "description": "Dominant, firm male voice (Adam-style)"
+    },
+    "video": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "max_duration_seconds": 180,
+        "background_search_query": "animal walking calmly vertical cc short -live",
+        "yt_dlp_format": "bestvideo[ext=mp4]+bestaudio[ext=m4a]/mp4"
+    },
+    "captions": {
+        "font_path": "/System/Library/Fonts/Supplemental/Comic Sans MS Bold.ttf",
+        "backup_font_path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        "font_size": 70,
+        "words_per_chunk": 3,
+        "text_case": "lowercase",
+        "align_y": 1050,
+        "highlight_color": [
+            0,
+            255,
+            100,
+            255
+        ],
+        "base_color": [
+            255,
+            255,
+            255,
+            255
+        ],
+        "outline_color": [
+            0,
+            0,
+            0,
+            255
+        ],
+        "inactive_outline_color": [
+            0,
+            0,
+            0,
+            180
+        ]
+    },
+    "upload": {
+        "privacyStatus": "unlisted",
+        "categoryId": "27",
+        "title_suffix": " | The Great Exit",
+        "description_template": "{description}\n\n🔥 Subscribe to The Great Exit for realistic Indian finance and AI hustle info.\n\n⚠️ DISCLAIMER: This video is for educational and entertainment purposes only. It is not financial advice. Please do your own research before making any financial decisions.\n\n{tags}",
+        "default_tags": "chatgpt,india,ai side hustle,make money online,financial freedom,shorts,youtube shorts,the great exit,finance india,passive income"
+    },
+    "paths": {
+        "credentials": "../creds/GCloud.json",
+        "token": "../creds/token.json"
+    }
+}

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Great Exit — Content Calendar</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #242430;
+    --gold: #f0c040;
+    --gold-dim: #7a6010;
+    --gold-light: #fff8e0;
+    --green: #00e87a;
+    --green-dim: #003d20;
+    --blue: #38bdf8;
+    --orange: #fb923c;
+    --muted: #5a5a78;
+    --text: #e0dff0;
+    --white: #f8f7ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(240,192,64,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(240,192,64,0.02) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; position: relative; z-index: 1; }
+
+  /* HEADER */
+  header { padding: 48px 0 36px; border-bottom: 1px solid var(--border); margin-bottom: 40px; }
+
+  .channel-tag {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .channel-tag::before { content: ''; width: 24px; height: 1px; background: var(--gold); }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    color: var(--white);
+    margin-bottom: 6px;
+    line-height: 1.1;
+  }
+
+  h1 span { color: var(--gold); font-family: 'Instrument Serif', serif; font-style: italic; }
+
+  .header-sub { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+
+  /* STATS ROW */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .stat-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  .stat.done .stat-val { color: var(--green); }
+  .stat.ready .stat-val { color: var(--gold); }
+  .stat.upcoming .stat-val { color: var(--blue); }
+  .stat.total .stat-val { color: var(--white); }
+  .stat.weeks .stat-val { color: var(--orange); }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+    padding: 14px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .leg { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+  .leg-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* SECTION TITLE */
+  .sec-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .sec-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* PHASE HEADER */
+  .phase-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .phase-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .phase-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .phase-progress {
+    font-size: 11px;
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  /* VIDEO GRID */
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .video-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    transition: border-color 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .video-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+
+  .video-card.done::before { background: var(--green); }
+  .video-card.ready::before { background: var(--gold); }
+  .video-card.upcoming::before { background: var(--border); }
+  .video-card.inprogress::before { background: var(--blue); }
+
+  .video-card.done { border-color: rgba(0,232,122,0.15); }
+  .video-card.ready { border-color: rgba(240,192,64,0.2); }
+  .video-card.inprogress { border-color: rgba(56,189,248,0.2); }
+
+  .video-card:hover { border-color: #3a3a50; }
+
+  .vid-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .done .vid-num { background: rgba(0,232,122,0.1); color: var(--green); }
+  .ready .vid-num { background: rgba(240,192,64,0.1); color: var(--gold); }
+  .upcoming .vid-num { background: rgba(255,255,255,0.04); color: var(--muted); }
+  .inprogress .vid-num { background: rgba(56,189,248,0.1); color: var(--blue); }
+
+  .vid-info {}
+
+  .vid-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.4;
+    margin-bottom: 4px;
+  }
+
+  .upcoming .vid-title { color: var(--muted); }
+
+  .vid-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .vid-week { font-size: 10px; color: var(--muted); }
+
+  .vid-tag {
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  .tag-finance { background: rgba(240,192,64,0.1); color: var(--gold); }
+  .tag-ai { background: rgba(56,189,248,0.1); color: var(--blue); }
+  .tag-mindset { background: rgba(251,146,60,0.1); color: var(--orange); }
+  .tag-hustle { background: rgba(168,85,247,0.1); color: #c084fc; }
+
+  .vid-status {
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+
+  .vid-date {
+    font-size: 10px;
+    color: var(--muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .vid-date.scheduled { color: var(--gold); }
+  .vid-date.done-date { color: var(--green); }
+
+  /* MEME BADGE */
+  .meme-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: rgba(251,146,60,0.1);
+    border: 1px solid rgba(251,146,60,0.2);
+    color: var(--orange);
+    margin-left: 4px;
+  }
+
+  /* UPLOAD SCHEDULE */
+  .schedule {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 40px;
+  }
+
+  .sched-head {
+    background: var(--surface);
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 100px 60px 1fr 120px 100px;
+    gap: 12px;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .sched-row {
+    display: grid;
+    grid-template-columns: 100px 60px 1fr 120px 100px;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    transition: background 0.15s;
+  }
+
+  .sched-row:last-child { border-bottom: none; }
+  .sched-row:hover { background: rgba(255,255,255,0.02); }
+
+  .sched-row.done-row { opacity: 0.6; }
+
+  .sched-date { font-size: 12px; color: var(--gold); font-weight: 500; }
+  .sched-num { font-size: 12px; color: var(--muted); }
+  .sched-title { font-size: 12px; color: var(--white); font-weight: 500; }
+  .sched-platform {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    text-align: center;
+    width: fit-content;
+  }
+
+  .platform-yt { background: rgba(255,0,0,0.1); color: #ff6060; border: 1px solid rgba(255,0,0,0.2); }
+  .sched-status { font-size: 11px; }
+  .status-done { color: var(--green); }
+  .status-ready { color: var(--gold); }
+  .status-pending { color: var(--muted); }
+
+  /* NEXT ACTION BOX */
+  .next-action {
+    background: linear-gradient(135deg, rgba(240,192,64,0.06), rgba(0,232,122,0.04));
+    border: 1px solid rgba(240,192,64,0.2);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 40px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .next-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+  .next-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--white); letter-spacing: -0.5px; margin-bottom: 4px; }
+  .next-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  .next-steps { display: flex; flex-direction: column; gap: 6px; }
+  .next-step {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 14px;
+    font-size: 11px;
+    color: var(--text);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-num-sm {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--bg);
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-family: 'Syne', sans-serif;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .video-card { animation: fadeUp 0.3s ease both; }
+
+  @media (max-width: 700px) {
+    .video-grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(3, 1fr); }
+    .sched-head, .sched-row { grid-template-columns: 90px 1fr 80px; }
+    .sched-num, .sched-platform { display: none; }
+    .next-action { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="channel-tag">The Great Exit — YouTube Channel</div>
+    <h1>Content <span>Calendar</span></h1>
+    <p class="header-sub">30 videos · 15 weeks · Personal Finance + AI Tools · India</p>
+  </header>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat done"><div class="stat-val">3</div><div class="stat-label">Scripts Done</div></div>
+    <div class="stat ready"><div class="stat-val">3</div><div class="stat-label">Metadata Ready</div></div>
+    <div class="stat upcoming"><div class="stat-val">27</div><div class="stat-label">Upcoming</div></div>
+    <div class="stat total"><div class="stat-val">30</div><div class="stat-label">Total Videos</div></div>
+    <div class="stat weeks"><div class="stat-val">15</div><div class="stat-label">Weeks</div></div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:#00e87a"></div>Script + Metadata Done</div>
+    <div class="leg"><div class="leg-dot" style="background:#38bdf8"></div>In Production</div>
+    <div class="leg"><div class="leg-dot" style="background:#f0c040"></div>Script Ready</div>
+    <div class="leg"><div class="leg-dot" style="background:#242430"></div>Upcoming</div>
+    <div class="leg"><div class="leg-dot" style="background:#fb923c"></div>🔥 Meme Version</div>
+  </div>
+
+  <!-- NEXT ACTION -->
+  <div class="next-action">
+    <div>
+      <div class="next-label">⚡ Your Next Action</div>
+      <div class="next-title">Video 4 — ChatGPT Side Hustles India</div>
+      <div class="next-desc">3 scripts done and metadata ready. Video 4 is next in the queue. Keep the momentum going — post Video 1 this Thursday.</div>
+    </div>
+    <div class="next-steps">
+      <div class="next-step"><div class="step-num-sm">1</div>Finish Video 1 production in iMovie</div>
+      <div class="next-step"><div class="step-num-sm">2</div>Upload Video 1 — Thursday 9am IST</div>
+      <div class="next-step"><div class="step-num-sm">3</div>Write Video 4 script (meme version)</div>
+      <div class="next-step"><div class="step-num-sm">4</div>Upload Video 2 — Tuesday 9am IST</div>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase-header">
+    <div><div class="phase-name">Phase 1 — Foundation</div><div class="phase-sub">Hook the algorithm · Weeks 1–3 · 6 Videos</div></div>
+    <div class="phase-progress">3 / 6 scripts done</div>
+  </div>
+  <div class="video-grid">
+    <div class="video-card done">
+      <div class="vid-num">1</div>
+      <div class="vid-info">
+        <div class="vid-title">7 Money Rules Wealthy Indians Never Break</div>
+        <div class="vid-meta">
+          <span class="vid-week">Week 1 · Thu</span>
+          <span class="vid-tag tag-finance">Finance</span>
+        </div>
+      </div>
+      <div>
+        <div class="vid-status">✅</div>
+        <div class="vid-date done-date">Script + Meta</div>
+      </div>
+    </div>
+    <div class="video-card done">
+      <div class="vid-num">2</div>
+      <div class="vid-info">
+        <div class="vid-title">5 Free AI Tools Helping Indians Earn Extra Income</div>
+        <div class="vid-meta">
+          <span class="vid-week">Week 1 · Tue</span>
+          <span class="vid-tag tag-ai">AI Tools</span>
+        </div>
+      </div>
+      <div>
+        <div class="vid-status">✅</div>
+        <div class="vid-date done-date">Script + Meta</div>
+      </div>
+    </div>
+    <div class="video-card done">
+      <div class="vid-num">3</div>
+      <div class="vid-info">
+        <div class="vid-title">How I'd Invest ₹1,000 Right Now <span class="meme-badge">🔥 Meme</span></div>
+        <div class="vid-meta">
+          <span class="vid-week">Week 2 · Thu</span>
+          <span class="vid-tag tag-finance">Finance</span>
+        </div>
+      </div>
+      <div>
+        <div class="vid-status">✅</div>
+        <div class="vid-date done-date">Script + Meta</div>
+      </div>
+    </div>
+    <div class="video-card inprogress">
+      <div class="vid-num">4</div>
+      <div class="vid-info">
+        <div class="vid-title">ChatGPT Side Hustles That Actually Work in India</div>
+        <div class="vid-meta">
+          <span class="vid-week">Week 2 · Tue</span>
+          <span class="vid-tag tag-hustle">Side Hustle</span>
+        </div>
+      </div>
+      <div>
+        <div class="vid-status">🔵</div>
+        <div class="vid-date scheduled">Up Next</div>
+      </div>
+    </div>
+    <div class="video-card upcoming">
+      <div class="vid-num">5</div>
+      <div class="vid-info">
+        <div class="vid-title">The 50/30/20 Rule — India Edition</div>
+        <div class="vid-meta">
+          <span class="vid-week">Week 3 · Thu</span>
+          <span class="vid-tag tag-finance">Finance</span>
+        </div>
+      </div>
+      <div>
+        <div class="vid-status">⬜</div>
+        <div class="vid-date">Upcoming</div>
+      </div>
+    </div>
+    <div class="video-card upcoming">
+      <div class="vid-num">6</div>
+      <div class="vid-info">
+        <div class="vid-title">AI Tools Replacing Jobs in India Right Now</div>
+        <div class="vid-meta">
+          <span class="vid-week">Week 3 · Tue</span>
+          <span class="vid-tag tag-ai">AI Tools</span>
+        </div>
+      </div>
+      <div>
+        <div class="vid-status">⬜</div>
+        <div class="vid-date">Upcoming</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase-header">
+    <div><div class="phase-name">Phase 2 — Build Authority</div><div class="phase-sub">Weeks 4–6 · 6 Videos</div></div>
+    <div class="phase-progress">0 / 6 scripts done</div>
+  </div>
+  <div class="video-grid">
+    <div class="video-card upcoming"><div class="vid-num">7</div><div class="vid-info"><div class="vid-title">Why Your Savings Account is Killing Your Wealth</div><div class="vid-meta"><span class="vid-week">Week 4 · Thu</span><span class="vid-tag tag-finance">Finance</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">8</div><div class="vid-info"><div class="vid-title">Make ₹500/Day With This Free AI Tool</div><div class="vid-meta"><span class="vid-week">Week 4 · Tue</span><span class="vid-tag tag-ai">AI Tools</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">9</div><div class="vid-info"><div class="vid-title">Index Funds for Beginners — The Lazy Way to Wealth</div><div class="vid-meta"><span class="vid-week">Week 5 · Thu</span><span class="vid-tag tag-finance">Finance</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">10</div><div class="vid-info"><div class="vid-title">I Tested 10 AI Tools — Here's What Actually Works in India</div><div class="vid-meta"><span class="vid-week">Week 5 · Tue</span><span class="vid-tag tag-ai">AI Tools</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">11</div><div class="vid-info"><div class="vid-title">Debt Payoff Strategy for Indians — Step by Step</div><div class="vid-meta"><span class="vid-week">Week 6 · Thu</span><span class="vid-tag tag-finance">Finance</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">12</div><div class="vid-info"><div class="vid-title">How to Use Claude AI to Run Your Side Business</div><div class="vid-meta"><span class="vid-week">Week 6 · Tue</span><span class="vid-tag tag-ai">AI Tools</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase-header">
+    <div><div class="phase-name">Phase 3 — Drive Traffic</div><div class="phase-sub">Weeks 7–9 · 6 Videos</div></div>
+    <div class="phase-progress">0 / 6 scripts done</div>
+  </div>
+  <div class="video-grid">
+    <div class="video-card upcoming"><div class="vid-num">13</div><div class="vid-info"><div class="vid-title">Emergency Fund — How Much Do Indians Really Need?</div><div class="vid-meta"><span class="vid-week">Week 7 · Thu</span><span class="vid-tag tag-finance">Finance</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">14</div><div class="vid-info"><div class="vid-title">Passive Income with AI — 5 Realistic Methods for Indians</div><div class="vid-meta"><span class="vid-week">Week 7 · Tue</span><span class="vid-tag tag-hustle">Side Hustle</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">15</div><div class="vid-info"><div class="vid-title">Compound Interest Explained With Real Indian Numbers</div><div class="vid-meta"><span class="vid-week">Week 8 · Thu</span><span class="vid-tag tag-finance">Finance</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">16</div><div class="vid-info"><div class="vid-title">₹0 to ₹1K/Month AI Side Hustle Blueprint India</div><div class="vid-meta"><span class="vid-week">Week 8 · Tue</span><span class="vid-tag tag-hustle">Side Hustle</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">17</div><div class="vid-info"><div class="vid-title">Stop Making These 6 Investing Mistakes India</div><div class="vid-meta"><span class="vid-week">Week 9 · Thu</span><span class="vid-tag tag-finance">Finance</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">18</div><div class="vid-info"><div class="vid-title">Automate Your Entire Content Business With AI</div><div class="vid-meta"><span class="vid-week">Week 9 · Tue</span><span class="vid-tag tag-ai">AI Tools</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="phase-header">
+    <div><div class="phase-name">Phase 4 — Monetize & Grow</div><div class="phase-sub">Weeks 10–12 · 6 Videos</div></div>
+    <div class="phase-progress">0 / 6 scripts done</div>
+  </div>
+  <div class="video-grid">
+    <div class="video-card upcoming"><div class="vid-num">19</div><div class="vid-info"><div class="vid-title">Best Investment Apps in India — Honest Review</div><div class="vid-meta"><span class="vid-week">Week 10 · Thu</span><span class="vid-tag tag-finance">Finance</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">20</div><div class="vid-info"><div class="vid-title">AI Freelancing — Make ₹100/Day With No Experience India</div><div class="vid-meta"><span class="vid-week">Week 10 · Tue</span><span class="vid-tag tag-hustle">Side Hustle</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">21</div><div class="vid-info"><div class="vid-title">Crypto vs Stocks — Where Should Indians Put ₹5,000?</div><div class="vid-meta"><span class="vid-week">Week 11 · Thu</span><span class="vid-tag tag-finance">Finance</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">22</div><div class="vid-info"><div class="vid-title">5 AI Niches Blowing Up in India Right Now</div><div class="vid-meta"><span class="vid-week">Week 11 · Tue</span><span class="vid-tag tag-ai">AI Tools</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">23</div><div class="vid-info"><div class="vid-title">Financial Freedom at 40 — Is It Possible in India?</div><div class="vid-meta"><span class="vid-week">Week 12 · Thu</span><span class="vid-tag tag-mindset">Mindset</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">24</div><div class="vid-info"><div class="vid-title">How to Build a Faceless YouTube Channel with AI India</div><div class="vid-meta"><span class="vid-week">Week 12 · Tue</span><span class="vid-tag tag-ai">AI Tools</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+  </div>
+
+  <!-- PHASE 5 -->
+  <div class="phase-header">
+    <div><div class="phase-name">Phase 5 — Scale Up</div><div class="phase-sub">Weeks 13–15 · 6 Videos</div></div>
+    <div class="phase-progress">0 / 6 scripts done</div>
+  </div>
+  <div class="video-grid">
+    <div class="video-card upcoming"><div class="vid-num">25</div><div class="vid-info"><div class="vid-title">Best High Yield Savings Options in India 2026</div><div class="vid-meta"><span class="vid-week">Week 13 · Thu</span><span class="vid-tag tag-finance">Finance</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">26</div><div class="vid-info"><div class="vid-title">AI Tools That Replace Your Entire Marketing Team</div><div class="vid-meta"><span class="vid-week">Week 13 · Tue</span><span class="vid-tag tag-ai">AI Tools</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">27</div><div class="vid-info"><div class="vid-title">How to Start Investing With Only ₹500/Month India</div><div class="vid-meta"><span class="vid-week">Week 14 · Thu</span><span class="vid-tag tag-finance">Finance</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">28</div><div class="vid-info"><div class="vid-title">My 30-Day AI Income Experiment — Full Results India</div><div class="vid-meta"><span class="vid-week">Week 14 · Tue</span><span class="vid-tag tag-hustle">Side Hustle</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">29</div><div class="vid-info"><div class="vid-title">Why 90% of Indians Never Build Wealth — And How to Fix It</div><div class="vid-meta"><span class="vid-week">Week 15 · Thu</span><span class="vid-tag tag-mindset">Mindset</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+    <div class="video-card upcoming"><div class="vid-num">30</div><div class="vid-info"><div class="vid-title">The Complete Great Exit Starter Kit for Indians 2026</div><div class="vid-meta"><span class="vid-week">Week 15 · Tue</span><span class="vid-tag tag-finance">Finance</span></div></div><div><div class="vid-status">⬜</div><div class="vid-date">Upcoming</div></div></div>
+  </div>
+
+  <!-- UPLOAD SCHEDULE -->
+  <p class="sec-title">Upload Schedule — Next 4 Weeks</p>
+  <div class="schedule">
+    <div class="sched-head">
+      <div>Date</div>
+      <div>#</div>
+      <div>Title</div>
+      <div>Platform</div>
+      <div>Status</div>
+    </div>
+    <div class="sched-row">
+      <div class="sched-date">Thu, Mar 13</div>
+      <div class="sched-num">V1</div>
+      <div class="sched-title">7 Money Rules Wealthy Indians Never Break</div>
+      <div><span class="sched-platform platform-yt">YouTube</span></div>
+      <div class="sched-status status-ready">🟡 Ready to upload</div>
+    </div>
+    <div class="sched-row">
+      <div class="sched-date">Tue, Mar 18</div>
+      <div class="sched-num">V2</div>
+      <div class="sched-title">5 Free AI Tools Helping Indians Earn Extra Income</div>
+      <div><span class="sched-platform platform-yt">YouTube</span></div>
+      <div class="sched-status status-ready">🟡 Ready to upload</div>
+    </div>
+    <div class="sched-row">
+      <div class="sched-date">Thu, Mar 20</div>
+      <div class="sched-num">V3</div>
+      <div class="sched-title">How I'd Invest ₹1,000 Right Now 🔥</div>
+      <div><span class="sched-platform platform-yt">YouTube</span></div>
+      <div class="sched-status status-ready">🟡 Script done</div>
+    </div>
+    <div class="sched-row">
+      <div class="sched-date">Tue, Mar 25</div>
+      <div class="sched-num">V4</div>
+      <div class="sched-title">ChatGPT Side Hustles That Actually Work in India</div>
+      <div><span class="sched-platform platform-yt">YouTube</span></div>
+      <div class="sched-status status-pending">⬜ Script needed</div>
+    </div>
+    <div class="sched-row">
+      <div class="sched-date">Thu, Mar 27</div>
+      <div class="sched-num">V5</div>
+      <div class="sched-title">The 50/30/20 Rule — India Edition</div>
+      <div><span class="sched-platform platform-yt">YouTube</span></div>
+      <div class="sched-status status-pending">⬜ Script needed</div>
+    </div>
+    <div class="sched-row">
+      <div class="sched-date">Tue, Apr 1</div>
+      <div class="sched-num">V6</div>
+      <div class="sched-title">AI Tools Replacing Jobs in India Right Now</div>
+      <div><span class="sched-platform platform-yt">YouTube</span></div>
+      <div class="sched-status status-pending">⬜ Script needed</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

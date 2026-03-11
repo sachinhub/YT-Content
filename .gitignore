@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Credentials and Secrets
+creds/
+.env
+
+# Optional outputs if any
+*.mp4
+*.mkv
+
+# Tokens
+token.json
